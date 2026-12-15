@@ -8,7 +8,7 @@ def clean_text(text):
     return text.strip()
 
 
-def chunk_documents(documents, chunk_size=800, overlap=150):
+def chunk_documents(documents, chunk_size=800, overlap=150, max_chunks=None):
     if chunk_size <= 0:
         raise ValueError("chunk_size must be positive")
 
@@ -23,12 +23,15 @@ def chunk_documents(documents, chunk_size=800, overlap=150):
         if not text:
             continue
 
-        words = text.split()
+        words = (word[i:i + chunk_size] for word in text.split()
+                 for i in range(0, len(word), chunk_size))
         current_words = []
         current_length = 0
 
         def save_chunk():
             if current_words:
+                if max_chunks and len(chunks) >= max_chunks:
+                    raise ValueError("Too many chunks. Increase chunk size or reduce overlap.")
                 chunks.append({
                     "chunk_id": len(chunks),
                     "source": document["source"],
@@ -49,7 +52,7 @@ def chunk_documents(documents, chunk_size=800, overlap=150):
                 for previous_word in reversed(previous_words):
                     extra = len(previous_word) + (1 if current_words else 0)
 
-                    if current_length + extra > overlap:
+                    if current_length + extra > min(overlap, chunk_size - len(word) - 1):
                         break
 
                     current_words.insert(0, previous_word)

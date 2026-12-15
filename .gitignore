@@ -49,3 +49,12 @@ data/evaluation/*_backup.json
 
 # Generated evaluation data
 data/evaluation/indexed_chunks.json
+
+data/docmind/
+*.sqlite*
+*.db
+*.db-*
+*.faiss
+*.tmp
+uploads/
+data/evaluation/intelligence.json
