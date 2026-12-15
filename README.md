@@ -236,16 +236,4 @@ python evaluate_quality.py
 - Improved answer-grounding verification
 - Deployment and containerization
 
-## Author
-
-**Youssef MOUHI**
-
-Computer and Network Engineering — AI & Data Science
-
-GitHub: [YoussefMouhi](https://github.com/YoussefMouhi)
-
----
-
-<p align="center">
-  © 2026 Youssef MOUHI. All rights reserved.
 </p>
