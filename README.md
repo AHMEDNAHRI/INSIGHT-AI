@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/docmind_github_banner.png" alt="DocMind AI Banner" width="100%">
+  <img src="assets/docmind_github_banner.png" alt="INSIGHT AI Banner" width="100%">
 </p>
 
-<h1 align="center">DocMind AI</h1>
+<h1 align="center">INSIGHT AI</h1>
 
 <p align="center">
   <strong>Intelligent Document Analysis powered by Retrieval-Augmented Generation</strong>
@@ -20,151 +20,153 @@
 
 ## Overview
 
-**DocMind AI** is a document intelligence platform that enables users to upload documents, explore their contents, perform semantic searches, and ask questions using a locally running large language model.
+INSIGHT AI is a local, persistent document library. Streamlit sends uploads, searches and chat requests to FastAPI. The backend extracts pages, normalizes and chunks text, records it in SQLite, embeds it with all-MiniLM-L6-v2, and searches FAISS. SQLite FTS5 complements MiniLM with lexical matches. The chat service uses evidence-bound calculations and structured facts where available. For open-ended questions Qwen 2.5 3B through Ollama generates prose with supporting quotes. See [the evaluation report](docs/EVALUATION.md) for limitations and measured results.
 
-The application implements a Retrieval-Augmented Generation (RAG) architecture that combines semantic embeddings, FAISS vector search, and Qwen 2.5 to generate context-aware answers supported by document citations.
+![Original RAG pipeline](assets/rag_architecture.png)
 
-The project also includes evaluation tools for analyzing retrieval performance and assessing generated-answer quality.
+## Install and run
 
-## Key Features
-
-- **Document Processing:** Upload and process PDF, DOCX, and TXT documents.
-- **Document Intelligence:** Extract text and divide documents into searchable chunks.
-- **Semantic Search:** Retrieve relevant passages using vector similarity.
-- **AI Question Answering:** Generate answers using retrieved document context.
-- **Source Citations:** Display references to the documents used in responses.
-- **Local LLM:** Run Qwen 2.5 through Ollama.
-- **Persistent Sessions:** Save and restore indexed documents.
-- **Retrieval Evaluation:** Measure Precision@K, Recall@K, MRR, and retrieval latency.
-- **Answer Evaluation:** Inspect citation validity, citation coverage, and expected answer behavior.
-- **LLM-as-a-Judge:** Evaluate answer groundedness and relevance.
-- **Interactive Dashboard:** Explore document statistics, retrieval results, and evaluation charts.
-
-## Technology Stack
-
-| Component | Technology |
-|---|---|
-| Programming Language | Python 3.12 |
-| User Interface | Streamlit |
-| Embedding Model | all-MiniLM-L6-v2 |
-| Vector Database | FAISS |
-| Language Model | Qwen 2.5 3B |
-| Local Model Runtime | Ollama |
-| Data Processing | NumPy, Pandas |
-| Visualization | Plotly |
-| Document Formats | PDF, DOCX, TXT |
-
-## RAG Architecture
-
-<p align="center">
-  <img src="assets/rag_architecture.png"
-       alt="DocMind AI RAG Architecture"
-       width="85%">
-</p>
-
-## Project Structure
-
-```text
-DocMind-AI/
-|
-|-- app.py
-|-- README.md
-|-- requirements.txt
-|
-|-- assets/
-|   |-- docmind_logo_transparent.png
-|   |-- docmind_icon.png
-|   `-- docmind_github_banner.png
-|
-|-- src/
-|   |-- dashboard/
-|   |-- embeddings/
-|   |-- evaluation/
-|   |-- generation/
-|   |-- ingestion/
-|   |-- retrieval/
-|   `-- storage/
-|
-|-- data/
-|   `-- evaluation/
-|
-|-- build_evaluation_index.py
-|-- run_evaluation.py
-|-- evaluate_answers.py
-|-- evaluate_quality.py
-`-- test_*.py
-```
-
-## Installation
-
-### Prerequisites
-
-- Python 3.12
-- Git
-- Ollama
-
-### 1. Clone the Repository
+Use Python 3.12 and install Ollama locally. Run the commands from the root of the repository.
 
 ```bash
-git clone https://github.com/YoussefMouhi/DocMind-AI.git
-cd DocMind-AI
-```
-
-### 2. Create a Virtual Environment
-
-```bash
+cd INSIGHT-AI
 python3.12 -m venv .venv
 source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp -n .env.example .env
+ollama serve
 ```
 
-On Windows:
+If Ollama is already running, leave it running. In another terminal run the following commands.
+
+```bash
+cd INSIGHT-AI
+source .venv/bin/activate
+ollama pull qwen2.5:3b
+export OMP_NUM_THREADS=1
+python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000
+```
+
+Start the UI in a third terminal.
+
+```bash
+cd INSIGHT-AI
+source .venv/bin/activate
+python -m streamlit run app.py --server.address 127.0.0.1
+```
+
+Open [Streamlit](http://127.0.0.1:8501). First use downloads the pinned MiniLM revision unless already cached. Set HF_HUB_OFFLINE=1 only after caching. One OpenMP thread avoids a native FAISS/PyTorch runtime crash observed on macOS. The API and UI read .env. DOCMIND_API points the UI to the server. DOCMIND_CORS accepts comma-separated origins. OLLAMA_TIMEOUT is in seconds. Keep services on loopback.
+
+### Windows (PowerShell)
 
 ```powershell
-.venv\Scripts\activate
+cd INSIGHT-AI
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+ollama serve
 ```
 
-### 3. Install Dependencies
+In a second terminal:
 
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Install and Prepare Ollama
-
-Install Ollama from its official website.
-
-Download the language model:
-
-```bash
+```powershell
 ollama pull qwen2.5:3b
+$env:OMP_NUM_THREADS = "1"
+.venv\Scripts\python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000
 ```
 
-Ensure Ollama is running before using the AI question-answering features.
+In a third terminal:
 
-### 5. Start DocMind AI
+```powershell
+.venv\Scripts\python -m streamlit run app.py --server.address 127.0.0.1
+```
+
+## Repository and persistence
+
+| Path | Responsibility |
+|---|---|
+| app.py, assets/, .streamlit/ | Existing interface, artwork and theme |
+| src/api/ | HTTP routes, schemas, limits and errors |
+| src/storage/sqlite_store.py | Transaction boundaries, schema and statistics |
+| src/ingestion/ | Loaders, chunking and saved-session import |
+| src/embeddings/, src/retrieval/ | MiniLM, incremental FAISS and original evaluation store |
+| src/generation/ | Persistent chat and original benchmark engine |
+| src/dashboard/, src/evaluation/, data/evaluation/ | Independent evaluation workspace |
+| tests/, test_pipeline.py, test_evaluation.py | Platform and regression tests |
+
+DOCMIND_DIR defaults to data/docmind. Back up library.sqlite3 while stopped. Its schema uses PRAGMA user_version. Version 0 initializes version 1 transactionally. Unknown versions fail closed. Keep the existing version 1 directory. On SQLite builds with FTS5, startup adds and populates chunk_terms and installs insert/delete triggers without replacing chunks or messages.
+
+| Table | Contents and relationships |
+|---|---|
+| documents | Integer ID, name, unique SHA-256 digest, JSON page text, creation and update times |
+| chunks | Stable integer ID, document FK with cascade, page, text and creation time |
+| conversations | ID, title, creation and update times |
+| messages | ID, conversation FK with cascade, role, content and creation time |
+| citations | Message FK with cascade and citation number form the key. Chunk FK becomes null on deletion. Source, page and score remain for history. |
+| index_metadata | Singleton model revision, checksum, vector count and update time |
+| imports | Completed legacy paths and timestamps |
+
+On startup the importer reads data/vectorstore/state.json once per database and path. Set DOCMIND_LEGACY empty to disable. It groups pages by original filename, rechunks them and uses the original upload hash if the matching bytes can be verified. Without those bytes it hashes the saved pages, so a subsequent upload may duplicate legacy content. Same-name legacy files can be merged. Malformed imports roll back and log a warning for retry on restart. Legacy files remain untouched. Original in-memory chat had no saved transcript. New uploads retain extracted text only.
+
+Each search, status check and library mutation takes a SQLite immediate transaction. The service verifies library.faiss against the committed checksum, model revision and vector count and reconciles IndexIDMap2 IDs against immutable chunk IDs. Only missing vectors are encoded in batches. Removed IDs are dropped. A new snapshot is flushed and atomically renamed before SQLite commits. Interrupted writes, missing files, checksum mismatches and revision changes trigger recovery from SQLite on the next operation. Rebuild forces re-embedding. Chat generation runs outside the lock and rechecks references before committing.
+
+## API
+
+[Swagger](http://127.0.0.1:8000/docs) and [OpenAPI](http://127.0.0.1:8000/openapi.json) describe request and response fields. POST requests require Content-Length. Errors return a detail field. Unknown records return 404, size violations 413, invalid input 422 and unavailable services 503.
+
+| Method | Resource | Input or result |
+|---|---|---|
+| GET | /health | SQLite connectivity |
+| GET | /documents | Library metadata |
+| POST | /documents/upload | Multipart file, chunk_size (100–2000), overlap below size. Defaults 800 and 150. New 201, duplicate 200 |
+| GET | /documents/{document_id} | Extracted pages |
+| GET | /documents/{document_id}/chunks | Ordered passages |
+| DELETE | /documents/{document_id} | Remove document and vectors, 204 |
+| POST | /search | JSON query, optional document_id and top_k (1–20). Hybrid order with original cosine scores |
+| POST | /chat | JSON question, optional document_id, top_k and conversation_id. Omitting ID creates a thread |
+| GET | /conversations | Threads ordered by last update |
+| POST | /conversations | JSON title or {}, 201 |
+| GET | /conversations/{conversation_id}/messages | Ordered history with citations |
+| DELETE | /conversations/{conversation_id} | Remove thread, 204 |
+| GET | /index/status | Verify, recover and report snapshot |
+| POST | /index/rebuild | Regenerate all vectors |
+| GET | /statistics | Document, chunk, thread and message counts |
+
+## Demonstration
+
+1. Open AI Workspace. Upload a text PDF and a TXT or DOCX file. Process them, then repeat one upload to check duplicate handling.
+2. Inspect pages in Document Explorer. Search for a distinctive phrase in Semantic Search and compare scores.
+3. Ask a specific question in AI Workspace. Check the quoted answer against its sources. Start a new conversation and switch back.
+4. Restart both Python processes. Verify the library and history. Delete one document, repeat the search and inspect the earlier citation. Clear Session requires confirmation and deletes all current documents and threads.
+5. Run the evaluation commands below and visit Model Evaluation.
+
+## Tests
 
 ```bash
-python -m streamlit run app.py
+source .venv/bin/activate
+export OMP_NUM_THREADS=1
+python -m pytest -q tests/test_platform.py test_evaluation.py
+python -m pytest -q -rs tests/test_models.py test_pipeline.py
+python -m pytest -q -rs
 ```
 
-Open the local address displayed by Streamlit in your browser.
+The first command after setup uses mocked models, real FAISS and SQLite, FastAPI TestClient and Streamlit AppTest. The second uses real MiniLM and checks Qwen when reachable. The final command runs both groups. pytest.ini excludes the standalone interactive examples test_rag.py and test_semantic_search.py from automatic collection. They require data/uploads/sample.txt and run directly with Python.
 
-## How to Use
+## Answer acceptance benchmark
 
-1. Open **AI Workspace**.
-2. Upload one or more PDF, DOCX, or TXT documents.
-3. Click **Process Documents** to create the FAISS index.
-4. Ask questions about the indexed content.
-5. Review the generated answers and their source citations.
-6. Use **Document Explorer** to inspect extracted content.
-7. Use **Semantic Search** to find relevant passages.
-8. Open **Model Evaluation** to explore retrieval and answer-quality metrics.
+Use the two original PDFs in ~/Downloads for the first command. The other fixtures are embedded and need no local files. Each run uses a temporary database. The optional save flag writes the latest local report for the Model Evaluation expander. Trace prints raw benchmark model responses when generation runs.
 
-**Note:** Processing a new upload batch currently replaces the previously indexed collection. To search across several documents, select them together before processing.
+```bash
+python evaluate_intelligence.py --save
+python evaluate_intelligence.py --extra --trace
+python evaluate_intelligence.py --holdout --trace
+```
+
+A nonzero exit indicates failed or blocked checks. Server-Timing on chat and upload exposes stage durations in milliseconds. Use Document scope in the sidebar to restrict ambiguous queries. Restart the backend to load updated code. Existing text and citation IDs stay in place. Legacy flattened category/cost tables are recognized at query time. New uploads also extract PDF grid cells and DOCX tables. Rebuilding the vector index alone cannot recover text missing from an old extraction.
 
 ## Retrieval Evaluation
 
-DocMind AI includes a controlled retrieval benchmark using a dedicated knowledge base and 30 evaluation questions.
+INSIGHT AI includes a controlled retrieval benchmark using a dedicated knowledge base and 30 evaluation questions.
 
 ### Preliminary Results
 
@@ -197,7 +199,7 @@ python run_evaluation.py
 
 ## Answer Quality Evaluation
 
-DocMind AI also includes answer-generation evaluation and an LLM-as-a-Judge workflow.
+INSIGHT AI also includes answer-generation evaluation and an LLM-as-a-Judge workflow.
 
 The evaluation dashboard provides:
 
@@ -212,28 +214,34 @@ Run the evaluation scripts:
 
 ```bash
 python evaluate_answers.py
+ollama pull llama3.1:8b
 python evaluate_quality.py
 ```
 
 **Evaluation limitation:** LLM-generated quality scores are not independently verified factual-accuracy measurements. Citation reference validity confirms that citation identifiers exist, not that cited sources necessarily support every claim.
 
-## Limitations
+## Limitations and team review
 
-- The current application replaces the existing indexed collection when a new document batch is processed.
-- The language model must be available locally through Ollama.
-- Retrieval quality depends on document content, chunking, embeddings, and query formulation.
-- Generated answers may contain errors despite retrieved context.
-- Evaluation results are based on a limited benchmark dataset.
-- The application is intended as a local demonstration and portfolio project, not a production-ready hosted service.
+- This single-user local service has no authentication. Use trusted local storage and documents. Clear Session sends individual deletes and does not erase legacy files. Deleting a document keeps earlier messages and source labels until the conversation is deleted.
+- Uploads are limited to 20 MiB, four million extracted characters and 25,000 chunks per document. DOCX expanded contents are limited to 80 MiB. DOCX paragraphs and UTF-8 TXT have no reliable page numbers. Scans require external OCR.
+- Verification reads the snapshot and chunk IDs per search. Writes and searches serialize. Large libraries or cold model downloads may exceed timeouts.
+- Chat can reuse the previous question and cited document scope for follow-ups. Evidence is capped at 10,000 characters or 14,000 for summaries. It can miss valid paraphrases or choose irrelevant evidence. Citation checks and instruction filtering cannot prove relevance or guarantee immunity to prompt injection. The preserved evaluation scripts benchmark the original generation path separately.
+- The test protocol, results and known limitations are in the [evaluation report](docs/EVALUATION.md).
 
-## Future Improvements
+## Origin and contributions
 
-- Incremental document indexing without replacing existing documents
-- More advanced document management
-- Hybrid semantic and keyword retrieval
-- Reranking of retrieved passages
-- Larger independently labeled evaluation datasets
-- Improved answer-grounding verification
-- Deployment and containerization
+INSIGHT AI builds on DocMind AI by Youssef MOUHI (https://github.com/YoussefMouhi/DocMind-AI, commit bc9b8e3). The storage and ingestion, retrieval, grounded chat, API and Streamlit interface were integrated by the team through reviewed pull requests. The integration was AI-assisted: each member reviewed, tested and committed their own part under their own account.
 
+## Author
+
+**Youssef MOUHI**
+
+Computer and Network Engineering — AI & Data Science
+
+GitHub: [YoussefMouhi](https://github.com/YoussefMouhi)
+
+---
+
+<p align="center">
+  © 2026 Youssef MOUHI. All rights reserved.
 </p>
