@@ -1,19 +1,12 @@
-from pathlib import Path
-import hashlib
+import os
 
-import streamlit as st
 import pandas as pd
+import requests
+import streamlit as st
+from dotenv import load_dotenv
 
-from src.ingestion.document_loader import load_document
-from src.ingestion.chunker import chunk_documents
-from src.embeddings.embedder import DocumentEmbedder
-from src.retrieval.vector_store import VectorStore
-from src.storage.persistence import (
-    save_session,
-    load_session,
-    clear_session,
-)
-from src.generation.rag_engine import RAGEngine
+load_dotenv()
+BASE = os.getenv("DOCMIND_API", "http://127.0.0.1:8000").rstrip("/")
 
 
 # --------------------------------------------------
@@ -21,7 +14,7 @@ from src.generation.rag_engine import RAGEngine
 # --------------------------------------------------
 
 st.set_page_config(
-    page_title="DocMind AI | Document Intelligence",
+    page_title="INSIGHT AI | Document Intelligence",
     page_icon="assets/docmind_icon.png",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -137,54 +130,30 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# --------------------------------------------------
-# MODEL INITIALIZATION
-# --------------------------------------------------
 
-@st.cache_resource
-def load_embedder():
-    return DocumentEmbedder()
+def call(method, path, optional=False, **kwargs):
+    try:
+        response = requests.request(method, BASE + path, timeout=(3, 200), **kwargs)
+        if response.status_code == 204:
+            return True
+        if response.status_code < 400:
+            return response.json()
+        detail = response.json().get("detail")
+        message = detail if isinstance(detail, str) else "Check input length and settings."
+    except (requests.RequestException, ValueError):
+        message = "Cannot reach INSIGHT AI API. Check the local server and retry."
+    st.error(message)
+    if not optional:
+        st.stop()
 
-
-embedder = load_embedder()
-
-
-# --------------------------------------------------
-# SESSION STATE
-# --------------------------------------------------
 
 defaults = {
-    "vector_store": None,
-    "chunks": [],
-    "documents": [],
-    "indexed_files": [],
-    "messages": [],
     "model_name": "qwen2.5:3b",
-    "top_k": 4,
-    "chunk_size": 800,
-    "overlap": 150,
 }
 
 for key, value in defaults.items():
     if key not in st.session_state:
         st.session_state[key] = value
-
-
-# Restore saved index once per Streamlit session.
-if "storage_restored" not in st.session_state:
-    st.session_state.storage_restored = True
-
-    try:
-        saved = load_session()
-
-        if saved is not None:
-            for key, value in saved.items():
-                st.session_state[key] = value
-
-    except (OSError, ValueError, KeyError) as error:
-        st.warning(f"Could not restore saved documents: {error}")
-
-
 # --------------------------------------------------
 # SIDEBAR
 # --------------------------------------------------
@@ -212,26 +181,41 @@ with st.sidebar:
 
     st.divider()
 
-    if st.button("Clear Session", use_container_width=True):
-        st.session_state.vector_store = None
-        st.session_state.chunks = []
-        st.session_state.documents = []
-        st.session_state.indexed_files = []
-        st.session_state.messages = []
-        clear_session()
-        st.rerun()
 
+    try:
+        online = requests.get(BASE + "/health", timeout=3).status_code == 200
+    except requests.RequestException:
+        online = False
+    st.caption("● Backend connected" if online else "○ Backend offline")
+    with st.expander("Configuration"):
+        top_k = st.slider("Retrieved Chunks (Top K)", 1, 20, 4)
+        size = st.slider("Chunk Size", 200, 1500, 800, 100)
+        overlap = st.slider("Chunk Overlap", 0, min(300, size - 1), 150)
+        st.caption("Chunk settings apply to new uploads.")
+        if st.button("Rebuild index", disabled=not online):
+            with st.spinner("Rebuilding index..."):
+                st.success(f"{call('POST', '/index/rebuild')['vectors']} vectors ready")
+    scope = None
+    if online and page in ("AI Workspace", "Semantic Search"):
+        choices = {d["id"]: d["name"] for d in call("GET", "/documents")}
+        scope = st.selectbox("Document scope", [None, *choices],
+                             format_func=lambda i: f"{choices[i]} · #{i}" if i else "All documents")
+    if st.button("Clear Session"):
+        st.session_state.confirm_clear = True
+    if st.session_state.get("confirm_clear"):
+        st.warning("Delete all library documents and conversations?")
+        if st.button("Delete all", disabled=not online):
+            for resource in ("documents", "conversations"):
+                for item in call("GET", "/" + resource):
+                    call("DELETE", f"/{resource}/{item['id']}")
+            st.session_state.clear()
+            st.rerun()
+        if st.button("Cancel"):
+            st.session_state.confirm_clear = False
+            st.rerun()
 
-# --------------------------------------------------
-# HEADER
-# --------------------------------------------------
-
-
-
-
-# --------------------------------------------------
-# OVERVIEW
-# --------------------------------------------------
+if page != "Model Evaluation":
+    stats = call("GET", "/statistics")
 
 if page == "Overview":
 
@@ -241,12 +225,12 @@ if page == "Overview":
 
     col1.metric(
         "Indexed Documents",
-        len(st.session_state.indexed_files),
+        stats["documents"],
     )
 
     col2.metric(
         "Text Chunks",
-        len(st.session_state.chunks),
+        stats["chunks"],
     )
 
     col3.metric(
@@ -281,7 +265,7 @@ if page == "Overview":
         <div class="info-card">
             <h3>Retrieval-Augmented Generation</h3>
             <p>
-            DocMind AI combines semantic document retrieval
+            INSIGHT AI combines semantic document retrieval
             with a local language model to generate answers
             grounded in uploaded documents.
             </p>
@@ -334,6 +318,7 @@ elif page == "AI Workspace":
             "Select documents",
             type=["pdf", "docx", "txt"],
             accept_multiple_files=True,
+            max_upload_size=20,
         )
 
         if st.button(
@@ -345,202 +330,83 @@ elif page == "AI Workspace":
                 st.warning("Upload at least one document.")
 
             else:
-                documents = []
-                upload_dir = Path("data/uploads")
-                upload_dir.mkdir(parents=True, exist_ok=True)
 
-                with st.spinner("Processing documents..."):
-
-                    for uploaded_file in uploaded_files:
-                        content = uploaded_file.getvalue()
-
-                        digest = hashlib.sha256(
-                            content
-                        ).hexdigest()[:12]
-
-                        safe_name = Path(
-                            uploaded_file.name
-                        ).name
-
-                        file_path = (
-                            upload_dir /
-                            f"{digest}_{safe_name}"
-                        )
-
-                        file_path.write_bytes(content)
-
-                        extracted = load_document(file_path)
-
-                        for item in extracted:
-                            item["source"] = safe_name
-
-                        documents.extend(extracted)
-
-                    chunks = chunk_documents(
-                        documents,
-                        chunk_size=st.session_state.chunk_size,
-                        overlap=st.session_state.overlap,
-                    )
-
-                    if chunks:
-                        embeddings = embedder.encode(
-                            [chunk["text"] for chunk in chunks]
-                        )
-
-                        store = VectorStore(
-                            embeddings.shape[1]
-                        )
-
-                        store.add_documents(
-                            chunks,
-                            embeddings,
-                        )
-
-                        st.session_state.vector_store = store
-                        st.session_state.documents = documents
-                        st.session_state.chunks = chunks
-                        st.session_state.indexed_files = [
-                            file.name for file in uploaded_files
-                        ]
-                        st.session_state.messages = []
-
-                        save_session(
-                            store,
-                            documents,
-                            chunks,
-                            st.session_state.indexed_files,
-                        )
-
-                        st.success(
-                            f"Successfully indexed "
-                            f"{len(chunks)} chunks."
-                        )
-                    else:
-                        st.error(
-                            "No readable text was extracted."
-                        )
+                for file in uploaded_files:
+                    with st.spinner(f"Processing {file.name}..."):
+                        result = call("POST", "/documents/upload", optional=True,
+                                      files={"file": (file.name, file.getvalue())},
+                                      data={"chunk_size": size, "overlap": overlap})
+                    if result:
+                        if result["duplicate"]:
+                            st.info(f"{file.name} is already indexed.")
+                        else:
+                            st.success(f"{file.name} · {result['chunks']} chunks indexed")
+                stats = call("GET", "/statistics")
 
     st.divider()
-
     st.subheader("AI Assistant")
+    chats = {c["id"]: c["title"] for c in call("GET", "/conversations")}
+    if st.button("New conversation"):
+        st.session_state.active = call("POST", "/conversations", json={})["id"]
+        st.rerun()
+    cid = None
+    if chats:
+        ids = list(chats)
+        current = st.session_state.get("active")
+        cid = st.selectbox("Conversation", ids, index=ids.index(current) if current in ids else 0,
+                           format_func=lambda i: f"{chats[i]} · #{i}")
+        st.session_state.active = cid
+        if st.button("Delete conversation"):
+            call("DELETE", f"/conversations/{cid}")
+            st.rerun()
+        for message in call("GET", f"/conversations/{cid}/messages"):
+            with st.chat_message(message["role"]):
+                if message["role"] == "assistant" and "![" not in message["content"]:
+                    st.markdown(message["content"])
+                else:
+                    st.text(message["content"])
+                if message["sources"]:
+                    with st.expander("Sources"):
+                        for source in message["sources"]:
+                            label = f"[{source['citation']}] {source['source']}"
+                            if source["page"]:
+                                label += f" · Page {source['page']}"
+                            if source["chunk_id"] is None:
+                                label += " (deleted)"
+                            st.text(label)
 
-    if st.session_state.vector_store is None:
-        st.info(
-            "Upload and process documents to activate "
-            "the AI assistant."
-        )
-
-    for message in st.session_state.messages:
-        with st.chat_message(message["role"]):
-            st.markdown(message["content"])
-
-            if message.get("sources"):
-                with st.expander("Sources"):
-                    for source in message["sources"]:
-                        st.write(
-                            f"[{source['citation']}] "
-                            f"{source['source']}"
-                        )
-
-    question = st.chat_input(
-        "Ask DocMind AI...",
-        disabled=st.session_state.vector_store is None,
-    )
-
+    if not stats["documents"]:
+        st.info("Upload and process documents to activate the AI assistant.")
+    question = st.chat_input("Ask INSIGHT AI...", disabled=not stats["documents"])
     if question:
-
-        st.session_state.messages.append({
-            "role": "user",
-            "content": question,
-        })
-
-        with st.chat_message("user"):
-            st.markdown(question)
-
-        with st.chat_message("assistant"):
-
-            with st.spinner("Generating answer..."):
-
-                query_embedding = embedder.encode(
-                    [question]
-                )
-
-                results = (
-                    st.session_state.vector_store.search(
-                        query_embedding,
-                        top_k=st.session_state.top_k,
-                    )
-                )
-
-                rag = RAGEngine(
-                    model_name=st.session_state.model_name
-                )
-
-                response = rag.generate_answer(
-                    question,
-                    results,
-                )
-
-            st.markdown(response["answer"])
-
-            with st.expander("Retrieved Sources"):
-                for source in response["sources"]:
-                    st.write(
-                        f"[{source['citation']}] "
-                        f"{source['source']}"
-                    )
-
-        st.session_state.messages.append({
-            "role": "assistant",
-            "content": response["answer"],
-            "sources": response["sources"],
-        })
-
-
-# --------------------------------------------------
-# DOCUMENT EXPLORER
-# --------------------------------------------------
+        with st.spinner("Generating answer..."):
+            reply = call("POST", "/chat", json=dict(question=question, top_k=top_k,
+                                                      conversation_id=cid, document_id=scope))
+        st.session_state.active = reply["conversation_id"]
+        st.rerun()
 
 elif page == "Document Explorer":
-
     st.subheader("Document Explorer")
-
-    if not st.session_state.documents:
+    library = {d["id"]: d["name"] for d in call("GET", "/documents")}
+    if not library:
         st.info("No documents have been indexed.")
-
     else:
-        selected = st.selectbox(
-            "Select document",
-            st.session_state.indexed_files,
-        )
-
-        for document in st.session_state.documents:
-
-            if document["source"] == selected:
-
-                page_number = document.get("page")
-
-                if page_number:
-                    st.caption(f"Page {page_number}")
-
-                st.text_area(
-                    "Extracted Text",
-                    document["text"],
-                    height=350,
-                    disabled=True,
-                    key=f"{selected}_{page_number}",
-                )
-
-
-# --------------------------------------------------
-# SEMANTIC SEARCH
-# --------------------------------------------------
+        selected = st.selectbox("Select document", list(library),
+                                format_func=lambda i: f"{library[i]} · #{i}")
+        if st.button("Delete document"):
+            call("DELETE", f"/documents/{selected}")
+            st.rerun()
+        for number, document in enumerate(call("GET", f"/documents/{selected}")["pages"]):
+            if document["page"]:
+                st.caption(f"Page {document['page']}")
+            st.text_area("Extracted Text", document["text"], height=350,
+                         disabled=True, key=f"{selected}_{number}")
 
 elif page == "Semantic Search":
 
     st.subheader("Semantic Search Engine")
 
-    if st.session_state.vector_store is None:
+    if not stats["documents"]:
         st.info("Index documents before searching.")
 
     else:
@@ -549,18 +415,8 @@ elif page == "Semantic Search":
         )
 
         if st.button("Search", type="primary") and query:
-
-            query_embedding = embedder.encode(
-                [query]
-            )
-
-            results = (
-                st.session_state.vector_store.search(
-                    query_embedding,
-                    top_k=st.session_state.top_k,
-                )
-            )
-
+            with st.spinner("Searching..."):
+                results = call("POST", "/search", json=dict(query=query, top_k=top_k, document_id=scope))
             for index, result in enumerate(
                 results,
                 start=1,
@@ -586,72 +442,34 @@ elif page == "Semantic Search":
                     f"{result['similarity_score']:.4f}"
                 )
 
-                st.write(result["text"])
+                if result["page"]:
+                    st.caption(f"Page {result['page']}")
+                st.text(result["text"])
 
                 st.divider()
 
 
 # --------------------------------------------------
-# SETTINGS
+# MODEL EVALUATION
 # --------------------------------------------------
 
 elif page == "Model Evaluation":
     from src.dashboard.evaluation_page import render_evaluation_page
     render_evaluation_page()
-
-elif page == "Settings":
-
-    st.subheader("Model Configuration")
-
-    st.session_state.model_name = st.selectbox(
-        "Language Model",
-        [
-            "qwen2.5:3b",
-            "llama3.1:8b",
-        ],
-        index=[
-            "qwen2.5:3b",
-            "llama3.1:8b",
-        ].index(st.session_state.model_name),
-    )
-
-    st.session_state.top_k = st.slider(
-        "Retrieved Chunks (Top K)",
-        min_value=1,
-        max_value=10,
-        value=st.session_state.top_k,
-    )
-
-    st.session_state.chunk_size = st.slider(
-        "Chunk Size",
-        min_value=200,
-        max_value=1500,
-        value=st.session_state.chunk_size,
-        step=100,
-    )
-
-    st.session_state.overlap = st.slider(
-        "Chunk Overlap",
-        min_value=0,
-        max_value=300,
-        value=st.session_state.overlap,
-        step=25,
-    )
-
-    st.warning(
-        "Changing chunk size or overlap requires "
-        "reprocessing your documents."
-    )
-
-    st.divider()
-
-    st.subheader("Active Models")
-
-    st.write("**Embedding:** all-MiniLM-L6-v2")
-    st.write(f"**LLM:** {st.session_state.model_name}")
-    st.write("**Vector Store:** FAISS")
-    st.write("**Retrieval:** Cosine Similarity")
-
+    from pathlib import Path
+    import json
+    report = Path("data/evaluation/intelligence.json")
+    if report.is_file():
+        with st.expander("Answer quality · separate acceptance benchmark"):
+            try:
+                data = json.loads(report.read_text())
+                cases = pd.DataFrame(data["details"])
+                passed = (cases.status == "pass").sum()
+                blocked = (cases.status == "blocked").sum()
+                st.caption(f"{data['dataset']} · {passed}/{len(cases)} passed · {blocked} blocked")
+                st.dataframe(cases[["question","status","answer","retrieval_s","chat_s"]], hide_index=True)
+            except (ValueError, KeyError, OSError, AttributeError):
+                st.warning("Run the answer benchmark again to refresh the report.")
 
 # --------------------------------------------------
 # COPYRIGHT FOOTER
@@ -670,6 +488,6 @@ st.markdown("""
 </style>
 
 <div class="docmind-footer">
-    © 2026 DocMind AI · Developed by Youssef MOUHI · All rights reserved.
+    © 2026 DocMind AI · All rights reserved.
 </div>
 """, unsafe_allow_html=True)
