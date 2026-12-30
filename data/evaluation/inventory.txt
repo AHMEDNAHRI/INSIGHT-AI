@@ -1,0 +1,1 @@
+Water treatment station — example equipment inventory. The design includes 9 inlet valves and 8 outlet valves.

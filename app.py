@@ -46,7 +46,7 @@ st.markdown("""
     }
 
     .block-container {
-        padding-top: 2rem;
+        padding-top: 4rem;
         padding-bottom: 3rem;
     }
 
@@ -159,10 +159,12 @@ for key, value in defaults.items():
 # --------------------------------------------------
 
 with st.sidebar:
-    st.image(
-        "assets/docmind_logo_transparent.png",
-        width="stretch",
-    )
+    st.markdown("""
+    <div style="padding:14px 0 6px">
+      <div style="font-size:30px; font-weight:800; letter-spacing:1px">INSIGHT <span style="color:#70D9FF">AI</span></div>
+      <div style="font-size:11px; letter-spacing:1.7px; opacity:.78">DOCUMENT INTELLIGENCE</div>
+    </div>
+    """, unsafe_allow_html=True)
 
     st.divider()
 
@@ -200,7 +202,7 @@ with st.sidebar:
         choices = {d["id"]: d["name"] for d in call("GET", "/documents")}
         scope = st.selectbox("Document scope", [None, *choices],
                              format_func=lambda i: f"{choices[i]} · #{i}" if i else "All documents")
-    if st.button("Clear Session"):
+    if st.button("Clear library and chats"):
         st.session_state.confirm_clear = True
     if st.session_state.get("confirm_clear"):
         st.warning("Delete all library documents and conversations?")
@@ -239,7 +241,7 @@ if page == "Overview":
     )
 
     col4.metric(
-        "Active LLM",
+        "Configured LLM",
         st.session_state.model_name,
     )
 
@@ -294,7 +296,7 @@ if page == "Overview":
 
         st.dataframe(
             stack,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
 
@@ -324,7 +326,7 @@ elif page == "AI Workspace":
         if st.button(
             "Process Documents",
             type="primary",
-            use_container_width=True,
+            width="stretch",
         ):
             if not uploaded_files:
                 st.warning("Upload at least one document.")
@@ -488,6 +490,6 @@ st.markdown("""
 </style>
 
 <div class="docmind-footer">
-    © 2026 DocMind AI · All rights reserved.
+    © 2026 INSIGHT AI · All rights reserved.
 </div>
 """, unsafe_allow_html=True)

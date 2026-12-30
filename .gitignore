@@ -58,3 +58,7 @@ data/docmind/
 *.tmp
 uploads/
 data/evaluation/intelligence.json
+
+# CI output
+dist/
+report.xml

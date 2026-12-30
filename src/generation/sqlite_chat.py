@@ -254,6 +254,10 @@ class SQLiteChat:
             payload = {"question": question, "passage": context[1]["text"]}
             if previous:
                 payload["previous_question_for_reference_only"] = previous
+        options = {"temperature": 0, "num_ctx": 8192, "num_predict": 900}
+        threads = os.getenv("DOCMIND_CPU_THREADS", "").strip()
+        if threads.isdecimal() and 1 <= int(threads) <= 128:
+            options["num_thread"] = int(threads)
         for attempt in range(2):
             try:
                 if not attempt:
@@ -263,10 +267,10 @@ class SQLiteChat:
                         model=MODEL, format=schema.model_json_schema(),
                         messages=[{"role": "system", "content": system},
                                   {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}],
-                        options={"temperature": 0, "num_ctx": 8192, "num_predict": 900},
+                        options=options,
                     )
             except Exception as exc:
-                raise GenerationError("Check Ollama and qwen2.5:3b, then retry.") from exc
+                raise GenerationError("No answer from Qwen. Check that Ollama is running and ollama list includes qwen2.5:3b. If the request timed out, check free memory and OLLAMA_TIMEOUT. Document search remains available.") from exc
             try:
                 parsed = schema.model_validate_json(response.message.content or "")
                 if short:

@@ -1,0 +1,18 @@
+# Runtime pins, excluding heavyweight model dependencies.
+-c requirements.txt
+faiss-cpu
+fastapi
+httpx
+numpy
+ollama
+pandas
+plotly
+pymupdf
+pytest
+python-docx
+python-dotenv
+python-multipart
+requests
+streamlit
+uvicorn
+websockets

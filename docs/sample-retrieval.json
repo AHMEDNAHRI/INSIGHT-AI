@@ -1,0 +1,455 @@
+{
+  "summary": {
+    "total_questions": 30,
+    "precision_at_k": 0.3,
+    "recall_at_k": 0.9,
+    "mrr": 0.9,
+    "avg_latency_ms": 24.094333333333335
+  },
+  "results": [
+    {
+      "question": "What is artificial intelligence?",
+      "retrieved_ids": [
+        0,
+        1,
+        2
+      ],
+      "relevant_ids": [
+        0
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 53.01
+    },
+    {
+      "question": "Which applications of AI are mentioned in the document?",
+      "retrieved_ids": [
+        0,
+        3,
+        1
+      ],
+      "relevant_ids": [
+        0
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 21.41
+    },
+    {
+      "question": "What is machine learning?",
+      "retrieved_ids": [
+        1,
+        0,
+        8
+      ],
+      "relevant_ids": [
+        1
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 19.13
+    },
+    {
+      "question": "How does supervised learning work?",
+      "retrieved_ids": [
+        1,
+        8,
+        2
+      ],
+      "relevant_ids": [
+        1
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 16.89
+    },
+    {
+      "question": "What is unsupervised learning?",
+      "retrieved_ids": [
+        1,
+        9,
+        2
+      ],
+      "relevant_ids": [
+        1
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 18.4
+    },
+    {
+      "question": "How does reinforcement learning train agents?",
+      "retrieved_ids": [
+        1,
+        2,
+        0
+      ],
+      "relevant_ids": [
+        1
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 15.36
+    },
+    {
+      "question": "What is deep learning?",
+      "retrieved_ids": [
+        2,
+        1,
+        0
+      ],
+      "relevant_ids": [
+        2
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 110.77
+    },
+    {
+      "question": "Which neural network architectures are mentioned?",
+      "retrieved_ids": [
+        2,
+        4,
+        0
+      ],
+      "relevant_ids": [
+        2
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 16.72
+    },
+    {
+      "question": "What is natural language processing?",
+      "retrieved_ids": [
+        3,
+        4,
+        0
+      ],
+      "relevant_ids": [
+        3
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 18.04
+    },
+    {
+      "question": "Which applications of NLP are described?",
+      "retrieved_ids": [
+        3,
+        5,
+        4
+      ],
+      "relevant_ids": [
+        3
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 21.03
+    },
+    {
+      "question": "What are transformers?",
+      "retrieved_ids": [
+        4,
+        2,
+        0
+      ],
+      "relevant_ids": [
+        4
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 17.02
+    },
+    {
+      "question": "What is the role of self-attention?",
+      "retrieved_ids": [
+        4,
+        9,
+        3
+      ],
+      "relevant_ids": [
+        4
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 19.85
+    },
+    {
+      "question": "What is Retrieval-Augmented Generation?",
+      "retrieved_ids": [
+        5,
+        9,
+        4
+      ],
+      "relevant_ids": [
+        5
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 17.86
+    },
+    {
+      "question": "How does RAG combine retrieval and generation?",
+      "retrieved_ids": [
+        5,
+        9,
+        4
+      ],
+      "relevant_ids": [
+        5
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 29.16
+    },
+    {
+      "question": "Why does RAG use external knowledge?",
+      "retrieved_ids": [
+        5,
+        9,
+        4
+      ],
+      "relevant_ids": [
+        5
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 19.7
+    },
+    {
+      "question": "What are vector embeddings?",
+      "retrieved_ids": [
+        6,
+        7,
+        2
+      ],
+      "relevant_ids": [
+        6
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 18.12
+    },
+    {
+      "question": "Why do semantically related texts have similar embeddings?",
+      "retrieved_ids": [
+        6,
+        7,
+        5
+      ],
+      "relevant_ids": [
+        6
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 29.92
+    },
+    {
+      "question": "Which applications use vector embeddings?",
+      "retrieved_ids": [
+        6,
+        7,
+        2
+      ],
+      "relevant_ids": [
+        6
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 23.06
+    },
+    {
+      "question": "What are vector databases?",
+      "retrieved_ids": [
+        7,
+        6,
+        8
+      ],
+      "relevant_ids": [
+        7
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 23.82
+    },
+    {
+      "question": "What is FAISS?",
+      "retrieved_ids": [
+        7,
+        0,
+        8
+      ],
+      "relevant_ids": [
+        7
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 17.9
+    },
+    {
+      "question": "How does FAISS perform similarity search?",
+      "retrieved_ids": [
+        7,
+        6,
+        8
+      ],
+      "relevant_ids": [
+        7
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 25.47
+    },
+    {
+      "question": "What is model evaluation?",
+      "retrieved_ids": [
+        8,
+        5,
+        3
+      ],
+      "relevant_ids": [
+        8
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 22.37
+    },
+    {
+      "question": "Which metrics evaluate classification models?",
+      "retrieved_ids": [
+        8,
+        1,
+        7
+      ],
+      "relevant_ids": [
+        8
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 20.73
+    },
+    {
+      "question": "Which metrics evaluate regression models?",
+      "retrieved_ids": [
+        8,
+        3,
+        7
+      ],
+      "relevant_ids": [
+        8
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 17.46
+    },
+    {
+      "question": "Which metrics evaluate information retrieval?",
+      "retrieved_ids": [
+        8,
+        5,
+        6
+      ],
+      "relevant_ids": [
+        8
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 19.79
+    },
+    {
+      "question": "What is an AI hallucination?",
+      "retrieved_ids": [
+        9,
+        0,
+        4
+      ],
+      "relevant_ids": [
+        9
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 16.31
+    },
+    {
+      "question": "Can RAG completely eliminate hallucinations?",
+      "retrieved_ids": [
+        9,
+        5,
+        4
+      ],
+      "relevant_ids": [
+        9
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 19.21
+    },
+    {
+      "question": "What is the capital of Mars?",
+      "retrieved_ids": [
+        0,
+        1,
+        8
+      ],
+      "relevant_ids": [],
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 20.41
+    },
+    {
+      "question": "What does the document say about quantum teleportation?",
+      "retrieved_ids": [
+        9,
+        5,
+        0
+      ],
+      "relevant_ids": [],
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 16.78
+    },
+    {
+      "question": "Who won the 2050 FIFA World Cup?",
+      "retrieved_ids": [
+        5,
+        1,
+        8
+      ],
+      "relevant_ids": [],
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 17.13
+    }
+  ]
+}

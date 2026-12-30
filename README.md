@@ -1,3 +1,38 @@
+## Quick start for the tested demo
+
+Use Python 3.12. On Apple Silicon use a recent macOS release. Dependency resolution was checked for macOS 15 arm64. The pinned FAISS wheel requires macOS 14 or newer on arm64. Runtime tests used Linux with Python 3.12 and CPU inference.
+
+Open Terminal in the extracted folder containing start.py. Run the following once.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+For generated answers, install and open Ollama, then run `ollama pull qwen2.5:3b`. Keep Ollama running. Upload, search and the retrieval dashboard can run without Qwen. First use needs internet for the MiniLM weights. If chat times out, see TEST-NOTES.md for CPU settings.
+
+```bash
+source .venv/bin/activate
+python start.py
+```
+
+Visit http://127.0.0.1:8501 and stop both local services with Ctrl+C. The launcher uses ports 8000 and 8501. Use the manual commands below only if you prefer separate terminals.
+
+1. In AI Workspace select data/evaluation/ai_knowledge_base.txt and data/evaluation/observatory.txt and click Process Documents. The observatory is fictional.
+2. Check Document Explorer. In Semantic Search try "What is retrieval augmented generation?"
+3. In AI Workspace select observatory.txt under Document scope. Ask "What color is the observatory dome?" and expand Sources.
+4. For a calculation that runs without Ollama, upload data/evaluation/inventory.txt and select it under Document scope. Ask "How many valves are installed in total?" The answer should cite 9 inlet and 8 outlet valves.
+5. Model Evaluation shows the included sample retrieval report, independent of your uploaded library. To regenerate it, run both commands below from an activated terminal.
+
+```bash
+export OMP_NUM_THREADS=1
+python build_evaluation_index.py
+python run_evaluation.py
+```
+
+The library persists in data/docmind. Clearing the library and chats deletes all uploaded documents and conversations after confirmation. Only use this app locally. The archive excludes model weights, virtual environments and user databases.
+
 <p align="center">
   <img src="assets/docmind_github_banner.png" alt="INSIGHT AI Banner" width="100%">
 </p>
@@ -245,3 +280,30 @@ GitHub: [YoussefMouhi](https://github.com/YoussefMouhi)
 <p align="center">
   © 2026 Youssef MOUHI. All rights reserved.
 </p>
+
+## GitHub Actions CI/CD
+
+The workflow in `.github/workflows/ci-cd.yml` runs on branch pushes, pull requests, manual runs and tags starting with v. Python 3.12 checks dependencies, compiles the source, runs the offline API, storage, retrieval and UI tests, and produces a JUnit report. A passing run builds a source ZIP and SHA-256 checksum. Download the artifacts under Actions → INSIGHT AI CI and delivery → the selected run.
+
+Only a pushed v tag triggers delivery. A separate job with repository contents write access verifies the checksum and creates a **draft GitHub Release**. Review the draft before publishing. No hosting service or external credentials are needed. No application is deployed to a server. GitHub's own source archives include every tracked file, so keep private documents and credentials out of Git.
+
+### Enable in an existing clone
+
+Copy the extracted project contents into the repository, including hidden folders. Preserve the existing .git directory. Review the changes and commit them on a branch, then push and open a pull request. GitHub Actions must be enabled in the destination repository. After merging, use a fresh version tag on the reviewed commit, for example:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+For a local CI rehearsal in a separate Python 3.12 virtual environment:
+
+```bash
+python -m pip install -r requirements-ci.txt
+python -m pip check
+python -m compileall -q src tests *.py
+OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1 python -m pytest -q tests test_evaluation.py -m 'not real' --junitxml=report.xml
+python package_release.py
+```
+
+The offline suite uses test doubles for model calls. Before publishing, run `OMP_NUM_THREADS=1 python -m pytest -q -rs` in the full application environment with Ollama running, Qwen installed and MiniLM available. Review skips and failures, including missing external PDFs. The offline check alone cannot confirm live model generation.

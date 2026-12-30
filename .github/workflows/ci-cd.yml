@@ -1,0 +1,74 @@
+name: INSIGHT AI CI and delivery
+
+on:
+  pull_request:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-ci.txt
+      - run: python -m pip install -r requirements-ci.txt
+      - run: python -m pip check
+      - run: python -m compileall -q src tests *.py
+      - name: Run offline tests
+        run: python -m pytest -q tests test_evaluation.py -m 'not real' --junitxml=report.xml
+      - name: Save test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: report.xml
+          retention-days: 14
+      - name: Package tested source
+        run: python package_release.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: insight-ai
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    needs: test
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: insight-ai
+          path: dist
+      - name: Verify and create a draft release
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          sha256sum -c INSIGHT-AI.zip.sha256
+          gh release create "$TAG" INSIGHT-AI.zip INSIGHT-AI.zip.sha256 \
+            --draft --verify-tag --title "INSIGHT AI $TAG" \
+            --notes "Source package. Offline checks passed. See README.md for installation and live model testing."

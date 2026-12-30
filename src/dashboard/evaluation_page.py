@@ -20,7 +20,7 @@ def render_evaluation_page():
     if not REPORT_PATH.exists():
         st.warning(
             "No evaluation report found. "
-            "Run python run_evaluation.py first."
+            "Run python build_evaluation_index.py and then python run_evaluation.py from the project folder."
         )
         return
 
@@ -86,7 +86,7 @@ def render_evaluation_page():
 
     st.dataframe(
         display_df,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
@@ -118,7 +118,7 @@ def render_evaluation_page():
         yaxis_range=[0, 1.05],
     )
 
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     st.divider()
 
@@ -140,7 +140,7 @@ def render_evaluation_page():
         xaxis_tickangle=-25,
     )
 
-    st.plotly_chart(latency_fig, use_container_width=True)
+    st.plotly_chart(latency_fig, width="stretch")
 
     st.divider()
 
@@ -265,10 +265,10 @@ def render_quality_evaluation():
             xaxis_tickangle=-25,
         )
 
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         st.subheader("Question-Level Scores")
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width="stretch", hide_index=True)
 
     st.divider()
     st.subheader("Detailed Quality Assessment")
@@ -397,7 +397,7 @@ def render_answer_evaluation():
 
     st.dataframe(
         pd.DataFrame(rows),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
