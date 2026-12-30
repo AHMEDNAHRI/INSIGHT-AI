@@ -237,8 +237,8 @@ def test_embedding_failure_rolls_back(tmp_path):
 def test_corrupt_legacy(tmp_path, monkeypatch):
     state = tmp_path / "legacy.json"
     state.write_text('{"documents":[]')
-    monkeypatch.setenv("DOCMIND_LEGACY", str(state))
-    monkeypatch.setenv("DOCMIND_DIR", str(tmp_path))
+    monkeypatch.setenv("INSIGHT_LEGACY", str(state))
+    monkeypatch.setenv("INSIGHT_DIR", str(tmp_path))
     with TestClient(create_app(embedder=Encoder())) as c:
         assert upload(c).status_code == 201
     state.write_text(json.dumps(dict(documents=[dict(page=None, source="b.txt", text="Venus")])))

@@ -1,3 +1,19 @@
+<h1 align="center">INSIGHT AI</h1>
+
+<p align="center">
+  <strong>Intelligent Document Analysis powered by Retrieval-Augmented Generation</strong>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12-blue?logo=python" alt="Python">
+  <img src="https://img.shields.io/badge/Streamlit-Application-red?logo=streamlit" alt="Streamlit">
+  <img src="https://img.shields.io/badge/FAISS-Vector_Search-blue" alt="FAISS">
+  <img src="https://img.shields.io/badge/RAG-Enabled-purple" alt="RAG">
+  <img src="https://img.shields.io/badge/LLM-Qwen_2.5-green" alt="Qwen">
+</p>
+
+---
+
 ## Quick start for the tested demo
 
 Use Python 3.12. On Apple Silicon use a recent macOS release. Dependency resolution was checked for macOS 15 arm64. The pinned FAISS wheel requires macOS 14 or newer on arm64. Runtime tests used Linux with Python 3.12 and CPU inference.
@@ -31,27 +47,7 @@ python build_evaluation_index.py
 python run_evaluation.py
 ```
 
-The library persists in data/docmind. Clearing the library and chats deletes all uploaded documents and conversations after confirmation. Only use this app locally. The archive excludes model weights, virtual environments and user databases.
-
-<p align="center">
-  <img src="assets/docmind_github_banner.png" alt="INSIGHT AI Banner" width="100%">
-</p>
-
-<h1 align="center">INSIGHT AI</h1>
-
-<p align="center">
-  <strong>Intelligent Document Analysis powered by Retrieval-Augmented Generation</strong>
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.12-blue?logo=python" alt="Python">
-  <img src="https://img.shields.io/badge/Streamlit-Application-red?logo=streamlit" alt="Streamlit">
-  <img src="https://img.shields.io/badge/FAISS-Vector_Search-blue" alt="FAISS">
-  <img src="https://img.shields.io/badge/RAG-Enabled-purple" alt="RAG">
-  <img src="https://img.shields.io/badge/LLM-Qwen_2.5-green" alt="Qwen">
-</p>
-
----
+The library persists in data/insight. If upgrading, stop the app and back up your existing library folder. Set `INSIGHT_DIR` in your local `.env` to the folder containing your existing `library.sqlite3` before restarting. Existing files stay in place. Update any custom variable prefixes to `INSIGHT_` using `.env.example` as a guide. Clearing the library and chats deletes all uploaded documents and conversations after confirmation. Only use this app locally. The archive excludes model weights, virtual environments and user databases.
 
 ## Overview
 
@@ -90,7 +86,7 @@ source .venv/bin/activate
 python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-Open [Streamlit](http://127.0.0.1:8501). First use downloads the pinned MiniLM revision unless already cached. Set HF_HUB_OFFLINE=1 only after caching. One OpenMP thread avoids a native FAISS/PyTorch runtime crash observed on macOS. The API and UI read .env. DOCMIND_API points the UI to the server. DOCMIND_CORS accepts comma-separated origins. OLLAMA_TIMEOUT is in seconds. Keep services on loopback.
+Open [Streamlit](http://127.0.0.1:8501). First use downloads the pinned MiniLM revision unless already cached. Set HF_HUB_OFFLINE=1 only after caching. One OpenMP thread avoids a native FAISS/PyTorch runtime crash observed on macOS. The API and UI read .env. INSIGHT_API points the UI to the server. INSIGHT_CORS accepts comma-separated origins. OLLAMA_TIMEOUT is in seconds. Keep services on loopback.
 
 ### Windows (PowerShell)
 
@@ -129,7 +125,7 @@ In a third terminal:
 | src/dashboard/, src/evaluation/, data/evaluation/ | Independent evaluation workspace |
 | tests/, test_pipeline.py, test_evaluation.py | Platform and regression tests |
 
-DOCMIND_DIR defaults to data/docmind. Back up library.sqlite3 while stopped. Its schema uses PRAGMA user_version. Version 0 initializes version 1 transactionally. Unknown versions fail closed. Keep the existing version 1 directory. On SQLite builds with FTS5, startup adds and populates chunk_terms and installs insert/delete triggers without replacing chunks or messages.
+INSIGHT_DIR defaults to data/insight. Back up library.sqlite3 while stopped. Its schema uses PRAGMA user_version. Version 0 initializes version 1 transactionally. Unknown versions fail closed. Keep the existing version 1 directory. On SQLite builds with FTS5, startup adds and populates chunk_terms and installs insert/delete triggers without replacing chunks or messages.
 
 | Table | Contents and relationships |
 |---|---|
@@ -141,7 +137,7 @@ DOCMIND_DIR defaults to data/docmind. Back up library.sqlite3 while stopped. Its
 | index_metadata | Singleton model revision, checksum, vector count and update time |
 | imports | Completed legacy paths and timestamps |
 
-On startup the importer reads data/vectorstore/state.json once per database and path. Set DOCMIND_LEGACY empty to disable. It groups pages by original filename, rechunks them and uses the original upload hash if the matching bytes can be verified. Without those bytes it hashes the saved pages, so a subsequent upload may duplicate legacy content. Same-name legacy files can be merged. Malformed imports roll back and log a warning for retry on restart. Legacy files remain untouched. Original in-memory chat had no saved transcript. New uploads retain extracted text only.
+On startup the importer reads data/vectorstore/state.json once per database and path. Set INSIGHT_LEGACY empty to disable. It groups pages by original filename, rechunks them and uses the original upload hash if the matching bytes can be verified. Without those bytes it hashes the saved pages, so a subsequent upload may duplicate legacy content. Same-name legacy files can be merged. Malformed imports roll back and log a warning for retry on restart. Legacy files remain untouched. Original in-memory chat had no saved transcript. New uploads retain extracted text only.
 
 Each search, status check and library mutation takes a SQLite immediate transaction. The service verifies library.faiss against the committed checksum, model revision and vector count and reconciles IndexIDMap2 IDs against immutable chunk IDs. Only missing vectors are encoded in batches. Removed IDs are dropped. A new snapshot is flushed and atomically renamed before SQLite commits. Interrupted writes, missing files, checksum mismatches and revision changes trigger recovery from SQLite on the next operation. Rebuild forces re-embedding. Chat generation runs outside the lock and rechecks references before committing.
 
@@ -189,7 +185,7 @@ The first command after setup uses mocked models, real FAISS and SQLite, FastAPI
 
 ## Answer acceptance benchmark
 
-Use the two original PDFs in ~/Downloads for the first command. The other fixtures are embedded and need no local files. Each run uses a temporary database. The optional save flag writes the latest local report for the Model Evaluation expander. Trace prints raw benchmark model responses when generation runs.
+For the first command, place copies of the two original PDFs in ~/Downloads named `INSIGHT_AI_Test_Solar_Pilot.pdf` and `INSIGHT_AI_Rail_Test.pdf`. The other fixtures are embedded and need no local files. Each run uses a temporary database. The optional save flag writes the latest local report for the Model Evaluation expander. Trace prints raw benchmark model responses when generation runs.
 
 ```bash
 python evaluate_intelligence.py --save
@@ -263,23 +259,9 @@ python evaluate_quality.py
 - Chat can reuse the previous question and cited document scope for follow-ups. Evidence is capped at 10,000 characters or 14,000 for summaries. It can miss valid paraphrases or choose irrelevant evidence. Citation checks and instruction filtering cannot prove relevance or guarantee immunity to prompt injection. The preserved evaluation scripts benchmark the original generation path separately.
 - The test protocol, results and known limitations are in the [evaluation report](docs/EVALUATION.md).
 
-## Origin and contributions
+## Project team
 
-INSIGHT AI builds on DocMind AI by Youssef MOUHI (https://github.com/YoussefMouhi/DocMind-AI, commit bc9b8e3). The storage and ingestion, retrieval, grounded chat, API and Streamlit interface were integrated by the team through reviewed pull requests. The integration was AI-assisted: each member reviewed, tested and committed their own part under their own account.
-
-## Author
-
-**Youssef MOUHI**
-
-Computer and Network Engineering — AI & Data Science
-
-GitHub: [YoussefMouhi](https://github.com/YoussefMouhi)
-
----
-
-<p align="center">
-  © 2026 Youssef MOUHI. All rights reserved.
-</p>
+The INSIGHT AI team adapted an earlier document analysis prototype for this group project. The work covers document ingestion, search, chat, the user interface and automated testing. Development included AI assistance.
 
 ## GitHub Actions CI/CD
 

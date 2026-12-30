@@ -26,7 +26,7 @@ def main():
 
     evaluated = []
 
-    print("\nDOCMIND AI — RAG QUALITY EVALUATION")
+    print("\nINSIGHT AI — RAG QUALITY EVALUATION")
     print("=" * 60)
 
     for index, item in enumerate(results, start=1):

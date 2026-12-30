@@ -23,9 +23,9 @@ print("Initializing local LLM...")
 rag = RAGEngine()
 
 questions = [
-    "What is DocMind AI?",
-    "How does DocMind AI retrieve relevant information?",
-    "Who founded DocMind AI?",
+    "What is INSIGHT AI?",
+    "How does INSIGHT AI retrieve relevant information?",
+    "Which file formats does INSIGHT AI support?",
 ]
 
 for question in questions:
@@ -50,4 +50,4 @@ for question in questions:
             f"(similarity: {score_text})"
         )
 
-print("\nDocMind AI RAG test completed!")
+print("\nINSIGHT AI RAG test completed!")

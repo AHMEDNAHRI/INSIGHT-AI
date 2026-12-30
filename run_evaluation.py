@@ -8,7 +8,7 @@ from src.evaluation.retrieval_evaluator import (
 with open("data/evaluation/questions.json", encoding="utf-8") as f:
     dataset = json.load(f)
 
-print("\nInitializing DocMind AI Retrieval Evaluator...")
+print("\nInitializing INSIGHT AI Retrieval Evaluator...")
 
 evaluator = RetrievalEvaluator()
 
@@ -31,7 +31,7 @@ for result in report["results"]:
 summary = report["summary"]
 
 print("\n" + "=" * 60)
-print("DOCMIND AI — RETRIEVAL EVALUATION SUMMARY")
+print("INSIGHT AI — RETRIEVAL EVALUATION SUMMARY")
 print("=" * 60)
 
 print(f"Questions evaluated: {summary['total_questions']}")

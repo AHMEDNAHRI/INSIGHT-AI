@@ -16,7 +16,7 @@ Python 3.12 on Linux with CPU inference, Streamlit 1.66.1, FAISS 1.16.1 and PyTo
 
 Both services started and stopped with the launcher. Browser checks covered overview, TXT upload, duplicate detection, extracted text, semantic search and evaluation. The included retrieval benchmark produced precision@3 of 30%, recall@3 of 90% and MRR of 0.900 over 30 questions. These figures do not measure generated answer accuracy. The original external PDF acceptance fixtures were unavailable.
 
-If chat reports a model error, check that Ollama is running and that ollama list includes qwen2.5:3b. Free memory by closing unused applications. On a CPU-limited machine try DOCMIND_CPU_THREADS=2 and OLLAMA_TIMEOUT=160 in .env before startup. Leave the thread count blank to keep Ollama defaults. Search still works without Ollama.
+If chat reports a model error, check that Ollama is running and that ollama list includes qwen2.5:3b. Free memory by closing unused applications. On a CPU-limited machine try INSIGHT_CPU_THREADS=2 and OLLAMA_TIMEOUT=160 in .env before startup. Leave the thread count blank to keep Ollama defaults. Search still works without Ollama.
 The fictional inventory.txt example returned 17 valves with a citation to the correct file. This calculation uses the structured evidence logic and does not depend on Qwen.
 
 ## Limitation observed with live generation

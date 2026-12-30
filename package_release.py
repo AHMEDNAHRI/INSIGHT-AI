@@ -10,8 +10,7 @@ FILES = (
     "requirements.txt", "requirements-ci.txt", "pytest.ini", "app.py", "start.py",
     "package_release.py", "data/evaluation/ai_knowledge_base.txt",
     "data/evaluation/questions.json", "data/evaluation/observatory.txt",
-    "data/evaluation/inventory.txt", "assets/docmind_github_banner.png",
-    "assets/docmind_icon.png", "assets/docmind_logo_transparent.png",
+    "data/evaluation/inventory.txt",
     "assets/rag_architecture.png",
 )
 

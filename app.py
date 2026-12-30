@@ -6,7 +6,7 @@ import streamlit as st
 from dotenv import load_dotenv
 
 load_dotenv()
-BASE = os.getenv("DOCMIND_API", "http://127.0.0.1:8000").rstrip("/")
+BASE = os.getenv("INSIGHT_API", "http://127.0.0.1:8000").rstrip("/")
 
 
 # --------------------------------------------------
@@ -15,7 +15,7 @@ BASE = os.getenv("DOCMIND_API", "http://127.0.0.1:8000").rstrip("/")
 
 st.set_page_config(
     page_title="INSIGHT AI | Document Intelligence",
-    page_icon="assets/docmind_icon.png",
+    page_icon="📚",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -474,12 +474,12 @@ elif page == "Model Evaluation":
                 st.warning("Run the answer benchmark again to refresh the report.")
 
 # --------------------------------------------------
-# COPYRIGHT FOOTER
+# PROJECT FOOTER
 # --------------------------------------------------
 
 st.markdown("""
 <style>
-.docmind-footer {
+.insight-footer {
     margin-top: 60px;
     padding: 22px 0;
     border-top: 1px solid rgba(255,255,255,0.12);
@@ -489,7 +489,7 @@ st.markdown("""
 }
 </style>
 
-<div class="docmind-footer">
-    © 2026 INSIGHT AI · All rights reserved.
+<div class="insight-footer">
+    INSIGHT AI · Project Team
 </div>
 """, unsafe_allow_html=True)

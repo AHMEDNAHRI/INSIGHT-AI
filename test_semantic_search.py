@@ -20,7 +20,7 @@ print("Creating FAISS index...")
 store = VectorStore(embeddings.shape[1])
 store.add_documents(chunks, embeddings)
 
-query = "How does DocMind AI find relevant information?"
+query = "How does INSIGHT AI find relevant information?"
 
 print(f"\nQuestion: {query}")
 

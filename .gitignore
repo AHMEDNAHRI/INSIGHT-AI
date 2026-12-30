@@ -50,7 +50,8 @@ data/evaluation/*_backup.json
 # Generated evaluation data
 data/evaluation/indexed_chunks.json
 
-data/docmind/
+data/*/
+!data/evaluation/
 *.sqlite*
 *.db
 *.db-*

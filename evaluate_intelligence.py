@@ -8,7 +8,7 @@ from time import perf_counter
 from fastapi.testclient import TestClient
 from src.api.main import create_app
 
-FILES = ["DocMind_Test_Solar_Pilot.pdf", "DocMind_Rail_Test.pdf"]
+FILES = ["INSIGHT_AI_Test_Solar_Pilot.pdf", "INSIGHT_AI_Rail_Test.pdf"]
 # Reference tuples contain document number and page. The originals stay outside Git.
 CASES = [
     ("Who manufactured the battery?", ["not specified|not provided"], [(1,2)]),

@@ -22,18 +22,18 @@ from src.generation.sqlite_chat import SQLiteChat, GenerationError
 
 
 def create_app(directory=None, embedder=None, client=None):
-    root = Path(directory or os.getenv("DOCMIND_DIR", "data/docmind"))
+    root = Path(directory or os.getenv("INSIGHT_DIR", "data/insight"))
 
     @asynccontextmanager
     async def lifespan(app):
         nonlocal store, search, chat
         store = SQLiteStore(root / "library.sqlite3")
-        legacy = os.getenv("DOCMIND_LEGACY", "data/vectorstore/state.json")
+        legacy = os.getenv("INSIGHT_LEGACY", "data/vectorstore/state.json")
         if directory is None and legacy:
             try:
                 migrate(store, Path(legacy))
             except (OSError, ValueError, KeyError, TypeError, AttributeError):
-                logging.exception("Legacy import rolled back. Repair DOCMIND_LEGACY and restart.")
+                logging.exception("Legacy import rolled back. Repair INSIGHT_LEGACY and restart.")
         search = SQLiteSearch(store, embedder)
         chat = SQLiteChat(search, client)
         yield
@@ -41,7 +41,7 @@ def create_app(directory=None, embedder=None, client=None):
     store = search = chat = None
     app = FastAPI(title="INSIGHT AI", lifespan=lifespan)
     app.add_middleware(CORSMiddleware,
-                       allow_origins=os.getenv("DOCMIND_CORS", "").split(","),
+                       allow_origins=os.getenv("INSIGHT_CORS", "").split(","),
                        allow_methods=["GET", "POST", "DELETE"], allow_headers=["Content-Type"])
 
     @app.middleware("http")

@@ -255,7 +255,7 @@ class SQLiteChat:
             if previous:
                 payload["previous_question_for_reference_only"] = previous
         options = {"temperature": 0, "num_ctx": 8192, "num_predict": 900}
-        threads = os.getenv("DOCMIND_CPU_THREADS", "").strip()
+        threads = os.getenv("INSIGHT_CPU_THREADS", "").strip()
         if threads.isdecimal() and 1 <= int(threads) <= 128:
             options["num_thread"] = int(threads)
         for attempt in range(2):

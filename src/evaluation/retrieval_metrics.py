@@ -1,5 +1,5 @@
 """
-DocMind AI — Information Retrieval Evaluation Metrics.
+INSIGHT AI — Information Retrieval Evaluation Metrics.
 
 Metrics:
 - Precision@K

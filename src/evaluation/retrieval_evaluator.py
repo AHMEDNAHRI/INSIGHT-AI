@@ -1,5 +1,5 @@
 """
-DocMind AI — Real FAISS Retrieval Evaluation
+INSIGHT AI — Real FAISS Retrieval Evaluation
 """
 
 import json
@@ -37,7 +37,7 @@ class RetrievalEvaluator:
         if session is None:
             raise RuntimeError(
                 "No saved FAISS index found. "
-                "Process documents in DocMind AI first."
+                "Process documents in INSIGHT AI first."
             )
 
         self.store = session["vector_store"]

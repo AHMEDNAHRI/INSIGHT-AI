@@ -9,7 +9,7 @@ import urllib.request
 def main():
     os.chdir(Path(__file__).resolve().parent)
     os.environ.setdefault("OMP_NUM_THREADS", "1")
-    os.environ.setdefault("DOCMIND_API", "http://127.0.0.1:8000")
+    os.environ.setdefault("INSIGHT_API", "http://127.0.0.1:8000")
     local = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     api = subprocess.Popen([sys.executable, "-m", "uvicorn", "src.api.main:app",
                             "--host", "127.0.0.1", "--port", "8000"])
